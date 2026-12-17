@@ -1,12 +1,14 @@
+<a href="https://nearfly.io/developers"><img src="art/banner.png" alt="NearFly Edge, made by Sttiz Technologies. The device speaks, your app hears it."></a>
+
+<p align="center"><b><a href="https://nearfly.io/developers">See it move on nearfly.io/developers</a></b></p>
+
 # NearFly Edge
 
 Readings from a device to your computers, encrypted, over your own network.
 
-NearFly Edge is a small program that runs beside your device: on the Linux computer next to a monitor, a scale, a sensor or a machine. Your program hands it a reading. Edge writes it to disk and delivers it to every paired computer, now or when that computer is back. On the other side, your app gets it from its own Edge.
+<img src="art/flow.svg" alt="A blood pressure monitor gives readings to a small computer running NearFly Edge, which sends them encrypted to the computer your app runs on">
 
-```
-monitor -> your program -> Edge  ~~ encrypted ~~>  Edge -> your app
-```
+NearFly Edge is a small program that runs beside your device: on the Linux computer next to a monitor, a scale, a sensor or a machine. Your program hands it a reading. Edge writes it to disk and delivers it to every paired computer, now or when that computer is back. On the other side, your app gets it from its own Edge.
 
 Version 0.1.0, early. Built for Linux x64 (glibc 2.39: Ubuntu 24.04, Debian 13 or newer).
 
@@ -113,6 +115,8 @@ Show the digits to a person and let the person answer. They are what keeps a str
 - Edge does not talk to the NearFly phone and desktop apps yet.
 
 ## About
+
+<a href="https://sttiz.com"><img src="art/sttiz.png" width="96" alt="Sttiz Technologies"></a>
 
 NearFly Edge is made by [Sttiz Technologies](https://sttiz.com), the makers of [NearFly](https://nearfly.io). Questions and faults: open an issue here.
 
