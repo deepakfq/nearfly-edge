@@ -1,6 +1,6 @@
 {
   "name": "@nearfly/edge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Send and receive readings with NearFly Edge",
   "type": "module",
   "main": "index.js",

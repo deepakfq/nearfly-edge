@@ -11,10 +11,10 @@ export class NearFlyEdge {
   constructor({ url, token }) { this.#url = url.replace(/\/$/, ''); this.#token = token; }
 
   /** Finds the NearFly Edge of this computer. Give `url` and `token` yourself to skip that. */
-  static async connect({ dir = process.env.NEARFLY_EDGE_DIR || join(homedir(), '.nearfly-edge'), url, token } = {}) {
+  static async connect({ dir = process.env.NEARFLY_EDGE_DIR || join(homedir(), '.nearfly-edge'), url, token, key } = {}) {
     try { token ??= (await readFile(join(dir, 'token'), 'utf8')).trim(); url ??= `http://127.0.0.1:${(await readFile(join(dir, 'port'), 'utf8')).trim()}`; }
     catch { throw new NearFlyError('NearFly Edge has not run on this computer yet. Start it: nearfly-edge run'); }
-    const e = new NearFlyEdge({ url, token }); await e.status(); return e;
+    const e = new NearFlyEdge({ url, token }); await e.status(); if (key) await e.useKey(key); return e;
   }
   async #call(method, path, body) {
     let r;
@@ -68,5 +68,12 @@ export class NearFlyEdge {
   async pair(device) { return (await this.#call('POST', '/v1/pairing', { device })).id; }
   /** [{ id, name, digits }]: show the digits on both devices and ask a person whether they are the same. */
   async pairings() { return (await this.#call('GET', '/v1/pairing')).pairings; }
+  /** Use a NearFly key, so paired computers on other networks are reached too. Edge keeps it; give it once. */
+  useKey(key, { url } = {}) { return this.#call('POST', '/v1/cloud', { key, url }); }
+  dropKey() { return this.#call('DELETE', '/v1/cloud'); }
+  /** { on, connected, send, read, code, why? }: `code` is what the other computer types to pair with this one */
+  cloud() { return this.#call('GET', '/v1/cloud'); }
+  /** Pair with a computer anywhere by its code. Do the same on the other one with this one's code. */
+  pairCode(code) { return this.#call('POST', '/v1/pairing/code', { code }); }
   answerPairing(id, same) { return this.#call('POST', `/v1/pairing/${encodeURIComponent(id)}`, { same }); }
 }

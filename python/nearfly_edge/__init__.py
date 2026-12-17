@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional
 
 __all__ = ["NearFlyEdge", "NearFlyError"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 class NearFlyError(Exception):
@@ -28,7 +28,7 @@ def _ms(at: Any) -> Optional[int]:
 class NearFlyEdge:
     """Finds the NearFly Edge of this computer. Give ``url`` and ``token`` yourself to skip that."""
 
-    def __init__(self, directory: Optional[str] = None, url: Optional[str] = None, token: Optional[str] = None):
+    def __init__(self, directory: Optional[str] = None, url: Optional[str] = None, token: Optional[str] = None, key: Optional[str] = None):
         d = Path(directory or os.environ.get("NEARFLY_EDGE_DIR") or Path.home() / ".nearfly-edge")
         try:
             self._token = token or (d / "token").read_text().strip()
@@ -37,6 +37,8 @@ class NearFlyEdge:
             raise NearFlyError("NearFly Edge has not run on this computer yet. Start it: nearfly-edge run") from None
         # A proxy set for the web must never see this: it stays on the computer.
         self._open = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+        if key:
+            self.use_key(key)
 
     def _request(self, method: str, path: str, body: Any = None, timeout: float = 30):
         data = None if body is None else json.dumps(body).encode()
@@ -52,8 +54,8 @@ class NearFlyEdge:
         except (urllib.error.URLError, ConnectionError):
             raise NearFlyError("NearFly Edge is not running. Start it: nearfly-edge run") from None
 
-    def _call(self, method: str, path: str, body: Any = None) -> Any:
-        with self._request(method, path, body) as r:
+    def _call(self, method: str, path: str, body: Any = None, timeout: float = 30) -> Any:
+        with self._request(method, path, body, timeout) as r:
             return json.loads(r.read())
 
     def status(self) -> dict:
@@ -128,3 +130,18 @@ class NearFlyEdge:
 
     def answer_pairing(self, pairing: str, same: bool) -> None:
         self._call("POST", "/v1/pairing/" + urllib.parse.quote(pairing, safe=""), {"same": same})
+
+    def use_key(self, key: str, url: Optional[str] = None) -> dict:
+        """Use a NearFly key, so paired computers on other networks are reached too. Edge keeps it; give it once."""
+        return self._call("POST", "/v1/cloud", {"key": key, "url": url}, timeout=60)
+
+    def drop_key(self) -> None:
+        self._call("DELETE", "/v1/cloud")
+
+    def cloud(self) -> dict:
+        """on, connected, send, read and ``code``: what the other computer types to pair with this one."""
+        return self._call("GET", "/v1/cloud")
+
+    def pair_code(self, code: str) -> dict:
+        """Pair with a computer anywhere by its code. Do the same on the other one with this one's code."""
+        return self._call("POST", "/v1/pairing/code", {"code": code}, timeout=60)
